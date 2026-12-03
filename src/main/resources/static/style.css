@@ -1,7 +1,69 @@
 /*
- * Marlowe & Finch operations dashboard. Light theme only; colours are hardcoded here.
- * (A theme toggle with CSS variables is ticket TODO-231.)
+ * Marlowe & Finch operations dashboard. Colours live in tokens: the dark palette on :root
+ * (the default, AC-4) and the light one on :root[data-theme="light"], which wins by
+ * specificity. The theme is set on <html> by index.html and app.js (TODO-231). The OS
+ * colour-scheme preference is deliberately not read.
  */
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f1ec;
+  --surface: #ffffff;
+  --text: #1f2a37;
+  --text-muted: #6b7280;
+  --text-soft: #4b5563;
+  --text-label: #374151;
+  --heading: #4a2c19;
+  --border: #e3ddd1;
+  --border-strong: #d9d3c7;
+  --border-control: #c9c2b4;
+  --row-border: #ece7dd;
+  --input-bg: #ffffff;
+  --control-hover: #f8f6f1;
+  --accent: #4a2c19;
+  --accent-hover: #613a22;
+  --accent-text: #ffffff;
+  --preset-active-bg: #e8dfd2;
+  --preset-active-border: #a98467;
+  --error: #9f1239;
+  --renewal-bg: #fff4ec;
+  --renewal-border: #c2410c;
+  --renewal-text: #9a3412;
+  --chart-bar: #2f6f73;
+  --chart-bar-warn: #c2410c;
+  --chart-label: #374151;
+  --chart-value: #6b7280;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #1b1915;
+  --surface: #26231e;
+  --text: #ece7dd;
+  --text-muted: #a6a093;
+  --text-soft: #c9c3b6;
+  --text-label: #d6d0c4;
+  --heading: #e8c9a8;
+  --border: #3a352d;
+  --border-strong: #4a443a;
+  --border-control: #5a5348;
+  --row-border: #302c25;
+  --input-bg: #1f1c18;
+  --control-hover: #2f2b25;
+  --accent: #8a5a3b;
+  --accent-hover: #9c6a47;
+  --accent-text: #ffffff;
+  --preset-active-bg: #3d3429;
+  --preset-active-border: #a98467;
+  --error: #fb7185;
+  --renewal-bg: #3a2418;
+  --renewal-border: #f97316;
+  --renewal-text: #fdba74;
+  --chart-bar: #5fb3b7;
+  --chart-bar-warn: #f97316;
+  --chart-label: #d6d0c4;
+  --chart-value: #a6a093;
+}
 
 * {
   box-sizing: border-box;
@@ -10,8 +72,8 @@
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  background: #f3f1ec;
-  color: #1f2a37;
+  background: var(--bg);
+  color: var(--text);
 }
 
 .app {
@@ -29,18 +91,18 @@ body {
   align-items: flex-end;
   gap: 16px;
   padding-bottom: 16px;
-  border-bottom: 2px solid #d9d3c7;
+  border-bottom: 2px solid var(--border-strong);
 }
 
 .header h1 {
   margin: 0;
   font-size: 1.6rem;
-  color: #4a2c19;
+  color: var(--heading);
 }
 
 .subtitle {
   margin: 4px 0 0;
-  color: #6b7280;
+  color: var(--text-muted);
 }
 
 .range-form {
@@ -52,41 +114,42 @@ body {
 
 .range-field {
   font-size: 0.85rem;
-  color: #4b5563;
+  color: var(--text-soft);
 }
 
 .range-field input {
   margin-left: 4px;
   padding: 6px 8px;
-  border: 1px solid #c9c2b4;
+  border: 1px solid var(--border-control);
   border-radius: 4px;
-  background: #ffffff;
-  color: #1f2a37;
+  background: var(--input-bg);
+  color: var(--text);
   font: inherit;
+  color-scheme: inherit;
 }
 
 button {
   padding: 7px 12px;
-  border: 1px solid #c9c2b4;
+  border: 1px solid var(--border-control);
   border-radius: 4px;
-  background: #ffffff;
-  color: #1f2a37;
+  background: var(--surface);
+  color: var(--text);
   font: inherit;
   cursor: pointer;
 }
 
 button:hover {
-  background: #f8f6f1;
+  background: var(--control-hover);
 }
 
 #range-apply {
-  background: #4a2c19;
-  border-color: #4a2c19;
-  color: #ffffff;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
 }
 
 #range-apply:hover {
-  background: #613a22;
+  background: var(--accent-hover);
 }
 
 .presets {
@@ -96,9 +159,14 @@ button:hover {
 }
 
 .preset.active {
-  background: #e8dfd2;
-  border-color: #a98467;
+  background: var(--preset-active-bg);
+  border-color: var(--preset-active-border);
   font-weight: 600;
+}
+
+.theme-toggle {
+  margin-left: auto;
+  white-space: nowrap;
 }
 
 /* Status line */
@@ -107,11 +175,11 @@ button:hover {
   min-height: 1.4em;
   margin: 12px 0 0;
   font-size: 0.9rem;
-  color: #6b7280;
+  color: var(--text-muted);
 }
 
 .status.error {
-  color: #9f1239;
+  color: var(--error);
   font-weight: 600;
 }
 
@@ -128,15 +196,15 @@ button:hover {
   display: flex;
   flex-direction: column;
   padding: 18px 20px;
-  background: #ffffff;
-  border: 1px solid #e3ddd1;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 8px;
 }
 
 .kpi-value {
   font-size: 2rem;
   font-weight: 700;
-  color: #1f2a37;
+  color: var(--text);
 }
 
 .kpi-label {
@@ -144,7 +212,7 @@ button:hover {
   font-size: 0.85rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #6b7280;
+  color: var(--text-muted);
 }
 
 /* Charts */
@@ -159,8 +227,8 @@ button:hover {
 .chart {
   margin: 0;
   padding: 16px 20px;
-  background: #ffffff;
-  border: 1px solid #e3ddd1;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 8px;
 }
 
@@ -169,7 +237,7 @@ button:hover {
   margin: 0 0 12px;
   font-size: 1rem;
   font-weight: 600;
-  color: #4a2c19;
+  color: var(--heading);
 }
 
 .chart-svg {
@@ -180,19 +248,19 @@ button:hover {
 }
 
 .chart-svg .bar {
-  fill: #2f6f73;
+  fill: var(--chart-bar);
 }
 
 .chart-svg .bar.warn {
-  fill: #c2410c;
+  fill: var(--chart-bar-warn);
 }
 
 .chart-svg .bar-label {
-  fill: #374151;
+  fill: var(--chart-label);
 }
 
 .chart-svg .bar-value {
-  fill: #6b7280;
+  fill: var(--chart-value);
   font-size: 12px;
 }
 
@@ -201,8 +269,8 @@ button:hover {
 .panel {
   padding: 16px 20px;
   margin-bottom: 24px;
-  background: #ffffff;
-  border: 1px solid #e3ddd1;
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: 8px;
 }
 
@@ -216,14 +284,14 @@ button:hover {
 .late-table td {
   padding: 8px 10px;
   text-align: left;
-  border-bottom: 1px solid #ece7dd;
+  border-bottom: 1px solid var(--row-border);
 }
 
 .late-table th {
   font-size: 0.8rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #6b7280;
+  color: var(--text-muted);
 }
 
 .late-table .num {
@@ -231,7 +299,7 @@ button:hover {
 }
 
 .late-table tr.empty td {
-  color: #6b7280;
+  color: var(--text-muted);
   font-style: italic;
 }
 
@@ -246,13 +314,13 @@ button:hover {
   grid-template-columns: 1fr;
   gap: 2px;
   padding: 10px 12px;
-  border-left: 4px solid #e3ddd1;
-  border-bottom: 1px solid #ece7dd;
+  border-left: 4px solid var(--border);
+  border-bottom: 1px solid var(--row-border);
 }
 
 .vendor.renewal-due {
-  border-left-color: #c2410c;
-  background: #fff4ec;
+  border-left-color: var(--renewal-border);
+  background: var(--renewal-bg);
 }
 
 .vendor-name {
@@ -262,10 +330,10 @@ button:hover {
 .vendor-meta,
 .vendor-end {
   font-size: 0.85rem;
-  color: #6b7280;
+  color: var(--text-muted);
 }
 
 .vendor.renewal-due .vendor-end {
-  color: #9a3412;
+  color: var(--renewal-text);
   font-weight: 600;
 }
