@@ -13,6 +13,7 @@
   var DEFAULT_PRESET_DAYS = 30;
   var LATE_LIMIT = 20;
   var SVG_NS = 'http://www.w3.org/2000/svg';
+  var THEME_KEY = 'ops-dashboard-theme';
 
   // ---------- API client ----------
 
@@ -122,7 +123,8 @@
       chartOnTime: document.getElementById('chart-on-time'),
       chartTickets: document.getElementById('chart-tickets'),
       lateBody: document.getElementById('late-body'),
-      vendors: document.getElementById('vendors-list')
+      vendors: document.getElementById('vendors-list'),
+      themeToggle: document.getElementById('theme-toggle')
     };
 
     var state = {
@@ -344,6 +346,49 @@
         selectPreset(p.days);
       });
     });
+
+    // ---------- Theme (TODO-231) ----------
+
+    /**
+     * The stored choice, or dark when nothing valid is stored (AC-4). The OS colour-scheme
+     * preference is deliberately not read. Storage can be blocked, so this never throws.
+     */
+    function readTheme() {
+      try {
+        var storage = document.defaultView.localStorage;
+        var stored = storage.getItem(THEME_KEY);
+        return stored === 'dark' || stored === 'light' ? stored : 'dark';
+      } catch (err) {
+        return 'dark';
+      }
+    }
+
+    function saveTheme(theme) {
+      try {
+        document.defaultView.localStorage.setItem(THEME_KEY, theme);
+      } catch (err) {
+        // Storage blocked: the theme still applies for this page view.
+      }
+    }
+
+    /** The label names the theme a click will switch to. */
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      if (els.themeToggle) {
+        els.themeToggle.textContent = theme === 'dark' ? 'Modo claro' : 'Modo oscuro';
+      }
+    }
+
+    // A page without the button (e.g. a cached older index.html) still gets a theme and its data.
+    if (els.themeToggle) {
+      els.themeToggle.addEventListener('click', function () {
+        var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        saveTheme(next);
+      });
+    }
+
+    applyTheme(readTheme());
 
     var ready = api.health().then(function (health) {
       state.today = health.today;
