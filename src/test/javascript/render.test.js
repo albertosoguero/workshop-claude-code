@@ -73,6 +73,65 @@ describe('tickets chart', () => {
     expect(Math.max(...heights)).toBe(heights[0]);
     expect(heights[4]).toBeLessThan(heights[0]);
   });
+
+  // Labels are 13px in a 480-wide viewBox with one 96-unit slot per category; at roughly
+  // 7 units per character, a line longer than 13 characters spills into its neighbour.
+  test('no label line is wider than its column', async () => {
+    const { document } = await loadApp();
+    const svg = document.getElementById('chart-tickets');
+    const slot = 480 / bars(document, '#chart-tickets .bar-col').length;
+    const lines = bars(document, '#chart-tickets .bar-label tspan').map((t) => t.textContent.trim());
+    expect(lines.length).toBeGreaterThan(5);
+    lines.forEach((line) => expect(line.length * 7).toBeLessThanOrEqual(slot));
+    expect(svg.querySelector('[data-category="Damaged on arrival"] .bar-label').textContent).toBe('Damaged on arrival');
+  });
+
+  test('the chart grows to fit wrapped labels', async () => {
+    const { document } = await loadApp();
+    const svg = document.getElementById('chart-tickets');
+    const height = Number(svg.getAttribute('viewBox').split(' ')[3]);
+    expect(height).toBeGreaterThan(160);
+    bars(document, '#chart-tickets .bar-label').forEach((label) => {
+      const tspans = bars(label, 'tspan');
+      const lastY = Number(label.getAttribute('y')) + tspans.slice(1).reduce((sum, t) => sum + Number(t.getAttribute('dy')), 0);
+      expect(lastY).toBeLessThanOrEqual(height);
+    });
+  });
+
+  test('short labels stay on one line and keep the original height', async () => {
+    const { document } = await loadApp({
+      ticketsByCategory: [
+        { category: 'Billing', open: 2, total: 5 },
+        { category: 'Returns', open: 1, total: 3 }
+      ]
+    });
+    const svg = document.getElementById('chart-tickets');
+    expect(svg.getAttribute('viewBox')).toBe('0 0 480 160');
+    bars(document, '#chart-tickets .bar-label').forEach((label) => {
+      expect(label.querySelectorAll('tspan')).toHaveLength(1);
+    });
+  });
+});
+
+describe('wrapLabel', () => {
+  const { wrapLabel } = require('../../main/resources/static/app.js');
+
+  test('breaks at spaces so no line passes the limit', () => {
+    expect(wrapLabel('Damaged on arrival', 13)).toEqual(['Damaged on', 'arrival']);
+    expect(wrapLabel('Billing question', 13)).toEqual(['Billing', 'question']);
+  });
+
+  test('keeps a label that fits on one line', () => {
+    expect(wrapLabel('Missing parts', 13)).toEqual(['Missing parts']);
+  });
+
+  test('keeps a single word longer than the limit whole', () => {
+    expect(wrapLabel('Uncategorisable', 8)).toEqual(['Uncategorisable']);
+  });
+
+  test('collapses repeated spaces', () => {
+    expect(wrapLabel('  Late   pickup ', 20)).toEqual(['Late pickup']);
+  });
 });
 
 describe('late deliveries table', () => {

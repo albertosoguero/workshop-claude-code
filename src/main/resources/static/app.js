@@ -92,6 +92,24 @@
     });
   }
 
+  /**
+   * Split a label into lines of at most maxChars, breaking at spaces.
+   * "Damaged on arrival", 13 -> ["Damaged on", "arrival"]. A single word longer than
+   * maxChars stays whole on its own line.
+   */
+  function wrapLabel(text, maxChars) {
+    var lines = [];
+    String(text).split(/\s+/).filter(Boolean).forEach(function (word) {
+      var last = lines.length - 1;
+      if (last >= 0 && (lines[last] + ' ' + word).length <= maxChars) {
+        lines[last] += ' ' + word;
+      } else {
+        lines.push(word);
+      }
+    });
+    return lines;
+  }
+
   /** The range "the last N days ending today": { from: today - N days, to: today }. */
   function applyPreset(days, today) {
     var end = parseIso(today);
@@ -207,18 +225,32 @@
       var svg = els.chartTickets;
       clear(svg);
       var width = 480;
-      var height = 160;
       var chartHeight = 110;
+      var lineHeight = 15;
       var slot = rows.length ? width / rows.length : width;
       var barWidth = Math.min(64, slot * 0.6);
+      // Labels are 13px, about 7 viewBox units per character: wrap so a line fits its column.
+      var maxChars = Math.max(4, Math.floor(slot / 7));
+      var labels = rows.map(function (r) { return wrapLabel(r.category, maxChars); });
+      var maxLines = labels.reduce(function (m, l) { return Math.max(m, l.length); }, 1);
+      // One label line gives the original 160; each extra line adds one lineHeight.
+      var height = 20 + chartHeight + 15 + maxLines * lineHeight;
       svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
       var heights = barWidths(rows.map(function (r) { return r.total; }), chartHeight);
       rows.forEach(function (row, i) {
         var x = i * slot + (slot - barWidth) / 2;
+        var cx = x + barWidth / 2;
         var g = svgEl('g', { 'class': 'bar-col', 'data-category': row.category });
         g.appendChild(svgEl('rect', { 'class': 'bar', x: x, y: 20 + chartHeight - heights[i], width: barWidth, height: heights[i], rx: 3 }));
-        g.appendChild(svgEl('text', { 'class': 'bar-value', x: x + barWidth / 2, y: 20 + chartHeight - heights[i] - 4, 'text-anchor': 'middle' }, row.open + ' open / ' + row.total));
-        g.appendChild(svgEl('text', { 'class': 'bar-label', x: x + barWidth / 2, y: height - 8, 'text-anchor': 'middle' }, row.category));
+        g.appendChild(svgEl('text', { 'class': 'bar-value', x: cx, y: 20 + chartHeight - heights[i] - 4, 'text-anchor': 'middle' }, row.open + ' open / ' + row.total));
+        var label = svgEl('text', { 'class': 'bar-label', x: cx, y: 20 + chartHeight + 22, 'text-anchor': 'middle' });
+        labels[i].forEach(function (line, n) {
+          // The trailing space keeps the label's textContent equal to the category; SVG
+          // collapses it, so it does not shift the centred line.
+          var text = n < labels[i].length - 1 ? line + ' ' : line;
+          label.appendChild(svgEl('tspan', { x: cx, dy: n ? lineHeight : 0 }, text));
+        });
+        g.appendChild(label);
         svg.appendChild(g);
       });
     }
@@ -416,6 +448,7 @@
     formatRate: formatRate,
     formatMoney: formatMoney,
     barWidths: barWidths,
+    wrapLabel: wrapLabel,
     applyPreset: applyPreset,
     daysUntil: daysUntil
   };
